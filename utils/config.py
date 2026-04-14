@@ -11,21 +11,27 @@ Example usage:
 """
 
 import os
-
 from dataclasses import dataclass
-from dotenv import load_dotenv
 from typing import Optional
+
+from dotenv import load_dotenv
 
 load_dotenv(dotenv_path="./env/.env")
 
-def _get(name: str, default: Optional[str] = None, required: bool = False) -> Optional[str]:
+
+def _get(
+    name: str, default: Optional[str] = None, required: bool = False
+) -> Optional[str]:
     """Helper function to get environment variables with an optional default."""
     value = os.getenv(name, default)
     if required and value is None:
         raise ValueError(f"Required environment variable '{name}' is not set.")
     return value
 
-def _get_int(name: str, default: Optional[int] = None, required: bool = False) -> Optional[int]:
+
+def _get_int(
+    name: str, default: Optional[int] = None, required: bool = False
+) -> Optional[int]:
     """Helper function to get environment variables as integers."""
     value = _get(name, default=None, required=required)
     if value is not None:
@@ -33,13 +39,16 @@ def _get_int(name: str, default: Optional[int] = None, required: bool = False) -
             return int(value)
         except ValueError:
             raise ValueError(f"Environment variable '{name}' must be an integer.")
-    
+
     else:
         if required:
             raise ValueError(f"Required environment variable '{name}' is not set.")
     return default
 
-def _get_float(name: str, default: Optional[float] = None, required: bool = False) -> Optional[float]:
+
+def _get_float(
+    name: str, default: Optional[float] = None, required: bool = False
+) -> Optional[float]:
     """Helper function to get environment variables as floats."""
     value = _get(name, default=None, required=required)
     if value is not None:
@@ -52,25 +61,33 @@ def _get_float(name: str, default: Optional[float] = None, required: bool = Fals
             raise ValueError(f"Required environment variable '{name}' is not set.")
     return default
 
-def _get_bool(name: str, default: Optional[bool] = None, required: bool = False) -> Optional[bool]:
+
+def _get_bool(
+    name: str, default: Optional[bool] = None, required: bool = False
+) -> Optional[bool]:
     """Helper function to get environment variables as booleans."""
     value = _get(name, default=None, required=required)
     if value is not None:
-        if value.lower() in ('true', '1', 'yes'):
+        if value.lower() in ("true", "1", "yes"):
             return True
-        elif value.lower() in ('false', '0', 'no'):
+        elif value.lower() in ("false", "0", "no"):
             return False
         else:
-            raise ValueError(f"Environment variable '{name}' must be a boolean (true/false).")
+            raise ValueError(
+                f"Environment variable '{name}' must be a boolean (true/false)."
+            )
     else:
         if required:
             raise ValueError(f"Required environment variable '{name}' is not set.")
     return default
 
+
 @dataclass(frozen=True)
 class Config:
     """Configuration class that loads settings from environment variables."""
+
     AZURE_OPENAI_API_KEY: str = _get("AZURE_OPENAI_API_KEY", required=True)
     AZURE_OPENAI_ENDPOINT: str = _get("AZURE_OPENAI_ENDPOINT", required=True)
-    API_VERSION: str = _get("API_VERSION", default="2024-10-21")
+    AZURE_OPENAI_API_VERSION: str = _get("AZURE_OPENAI_API_VERSION", required=True)
+    AZURE_OPENAI_DEPLOYMENT: str = _get("AZURE_OPENAI_DEPLOYMENT", default="gpt-5-nano-2025-08-07")
     LOG_LEVEL: str = _get("LOG_LEVEL", default="INFO")
